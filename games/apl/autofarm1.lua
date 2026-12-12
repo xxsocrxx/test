@@ -1,5 +1,5 @@
 --// ============================================================
---// ANIME PIXEL LEGEND â€” Auto Farm Tab (games/apl/autofarm.lua)
+--// ANIME PIXEL LEGEND — Auto Farm Tab (games/apl/autofarm.lua)
 --// Modes: Story | Raids | Boss Rush | World Boss | Elemental Rush
 --// ============================================================
 
@@ -171,7 +171,7 @@ local function scanCombatUiCached(maxAge)
 end
 
 --// ============================================================
---// 4. AUTO FARM TAB â€” MODE 1: STORY MODE
+--// 4. AUTO FARM TAB — MODE 1: STORY MODE
 --// Best Chapter + Best Stage + Refresh Heroes Team + Fast Clear
 --// ============================================================
 local StoryCtrlBox   = FarmTab:CreateBox("Story Mode", "Full", { SubTab = "Story", Status = "IDLE", SubStatus = "W1" })
@@ -484,7 +484,7 @@ local function buildChapterOptions(worldNum, diffId)
         local cName = (type(ch) == "table" and (ch.name or ch.title)) or ("Chapter " .. c)
         local unlocked = isChapterUnlocked(data, c, diffId)
         local curStars, maxStars = getChapterStars(data, c, diffId)
-        local tag = unlocked and string.format(" (%d/%dâ˜…)", curStars, maxStars) or " [Locked]"
+        local tag = unlocked and string.format(" (%d/%d★)", curStars, maxStars) or " [Locked]"
         local lbl = string.format("Ch.%d: %s%s", c, tostring(cName), tag)
         table.insert(opts, lbl)
         chapterLabelToInfo[lbl] = { idx = c, unlocked = unlocked, name = tostring(cName) }
@@ -506,7 +506,7 @@ local function buildStageOptions(chapIdx, diffId)
         local sName = (type(st) == "table" and (st.name or st.title)) or ("Stage " .. i)
         local unlocked = isStageUnlocked(data, sNum, diffId)
         local stars = getStageStars(data, sNum, diffId)
-        local tag = unlocked and (" (" .. stars .. "â˜…)") or " [Locked]"
+        local tag = unlocked and (" (" .. stars .. "★)") or " [Locked]"
         local lbl = string.format("%d-%d %s%s", chapIdx, i, tostring(sName), tag)
         table.insert(opts, lbl)
         stageLabelToInfo[lbl] = { num = sNum, unlocked = unlocked, name = tostring(sName), sub = i }
@@ -772,7 +772,7 @@ storyToggleRef = StoryCtrlBox:CreateToggle({
             pcall(function() SettingRemote:FireServer("storyAuto", modeVal) end)
         end
 
-        storyRunCard:Set("Running Story", storyAutoMode .. " â€¢ Speed x" .. combatSpeed, "Success")
+        storyRunCard:Set("Running Story", storyAutoMode .. " • Speed x" .. combatSpeed, "Success")
 
         if isTimedModeHoldingCombat() then
             storyRunCard:Set("Story Standby", "Waiting for higher-priority timed mode to finish...", "Warning")
@@ -836,7 +836,7 @@ updateStoryStatus = function()
     storyStageCard:Set(
         string.format("Ch.%d: %s (%s)", activeChap, tostring(chName), diffName),
         string.format(
-            "Stage %d-%d%s: %s (%dâ˜…) â€¢ Map %d/%dâ˜…\nRec Power: %s â€¢ Yours: %s (%s)",
+            "Stage %d-%d%s: %s (%d★) • Map %d/%d★\nRec Power: %s • Yours: %s (%s)",
             activeChap, stSub, bestTag, tostring(stName), stars, chapStars, chapMaxStars,
             formatNum(recPwr), formatNum(myPower), pwrStatus
         ),
@@ -845,13 +845,13 @@ updateStoryStatus = function()
 
     local slotLabel = (activeSlot == 5) and "PvP Team" or ("Team " .. tostring(activeSlot))
     storyTeamCard:Set(
-        "Heroes (" .. slotLabel .. " â€¢ Speed x" .. combatSpeed .. ")",
+        "Heroes (" .. slotLabel .. " • Speed x" .. combatSpeed .. ")",
         heroStr,
         "Default"
     )
 
     if autoStoryEnabled then
-        storyRunCard:Set("Running Story", storyAutoMode .. " â€¢ Speed x" .. combatSpeed, "Success")
+        storyRunCard:Set("Running Story", storyAutoMode .. " • Speed x" .. combatSpeed, "Success")
     end
 end
 
@@ -995,7 +995,7 @@ local function getRaidGuaranteedText(bKey, diffId)
         end
     end
     if #parts == 0 then return nil end
-    return table.concat(parts, " â€¢ ")
+    return table.concat(parts, " • ")
 end
 
 local function getRaidBestDropsText(bKey)
@@ -1151,7 +1151,7 @@ local function scanServerRaidParties(notifyIfEmpty)
             local dName = RAID_DIFF_ID_TO_NAME[tonumber(p.diff) or 1] or "Normal"
             local members = tonumber(p.count or p.players) or (type(p.members) == "table" and #p.members) or 1
             local maxP = tonumber(p.max or RaidMod.MaxParty) or 4
-            local lbl = string.format("%s â€¢ %s (%s) [%d/%d]", hostName, bName, dName, members, maxP)
+            local lbl = string.format("%s • %s (%s) [%d/%d]", hostName, bName, dName, members, maxP)
             table.insert(opts, lbl)
             raidPartyLabelMap[lbl] = p.id
         end
@@ -1374,7 +1374,7 @@ raidToggleRef = RaidCtrlBox:CreateToggle({
 
         raidRunCard:Set(
             "Running Raids (" .. raidMode .. ")",
-            getRaidBossDisplayName(raidBossKey) .. " â€¢ " .. (RAID_DIFF_ID_TO_NAME[raidDiffId] or "Normal") .. " â€¢ Speed x" .. combatSpeed,
+            getRaidBossDisplayName(raidBossKey) .. " • " .. (RAID_DIFF_ID_TO_NAME[raidDiffId] or "Normal") .. " • Speed x" .. combatSpeed,
             "Success"
         )
 
@@ -1442,8 +1442,8 @@ updateRaidStatus = function()
     local pwrStatus = pwrReady and "Ready" or (formatNum(recPwr - myPower) .. " Power Short")
 
     local infoLines = {
-        string.format("Boss Lv: %d â€¢ Gems: %s â€¢ XP Scrolls: %s", bossLv, formatNum(gemsRw), scrollsTxt),
-        string.format("Rec Power: %s â€¢ Yours: %s (%s)", formatNum(recPwr), formatNum(myPower), pwrStatus),
+        string.format("Boss Lv: %d • Gems: %s • XP Scrolls: %s", bossLv, formatNum(gemsRw), scrollsTxt),
+        string.format("Rec Power: %s • Yours: %s (%s)", formatNum(recPwr), formatNum(myPower), pwrStatus),
     }
 
     local guaranteedTxt = getRaidGuaranteedText(raidBossKey, raidDiffId)
@@ -1458,14 +1458,14 @@ updateRaidStatus = function()
     )
 
     raidDropsCard:Set(
-        "Best Drops â€¢ " .. bName,
+        "Best Drops • " .. bName,
         getRaidBestDropsText(raidBossKey),
         "Default"
     )
 
     local slotLabel = (activeSlot == 5) and "PvP Team" or ("Team " .. tostring(activeSlot))
     raidTeamCard:Set(
-        "Heroes (" .. slotLabel .. " â€¢ Speed x" .. combatSpeed .. ")",
+        "Heroes (" .. slotLabel .. " • Speed x" .. combatSpeed .. ")",
         heroStr,
         "Default"
     )
@@ -1474,13 +1474,13 @@ updateRaidStatus = function()
     if autoRaidEnabled then
         raidRunCard:Set(
             "Running Raids (" .. raidMode .. ")",
-            string.format("%s (%s) â€¢ Raids Won: %s", bName, dName, formatNum(wins)),
+            string.format("%s (%s) • Raids Won: %s", bName, dName, formatNum(wins)),
             "Success"
         )
     else
         raidRunCard:Set(
-            "Raid Status â€¢ " .. raidMode,
-            string.format("Idle â€¢ Raids Won: %s", formatNum(wins)),
+            "Raid Status • " .. raidMode,
+            string.format("Idle • Raids Won: %s", formatNum(wins)),
             "Default"
         )
     end
@@ -1773,7 +1773,7 @@ RushCtrlBox:CreateButton({
     end,
 })
 
--- 4) Combat Speed x1 / x2 / x3 Pass (Full-Width â€” zero empty gap!)
+-- 4) Combat Speed x1 / x2 / x3 Pass (Full-Width — zero empty gap!)
 rushSpeedDropRef = RushCtrlBox:CreateDropdown({
     Name = "Combat Speed",
     Options = COMBAT_SPEED_OPTS,
@@ -1850,7 +1850,7 @@ rushToggleRef = RushCtrlBox:CreateToggle({
         elseif hasBaseEndless and eggCdNow > 0 then
             rushPriorityActive = false
             rushPendingYield = false
-            rushRunCard:Set("Standby (60m CD)", "Egg CD: " .. formatDuration(eggCdNow) .. " â€¢ Raids/Story running", "Warning")
+            rushRunCard:Set("Standby (60m CD)", "Egg CD: " .. formatDuration(eggCdNow) .. " • Raids/Story running", "Warning")
         elseif hasBaseEndless and eggCdNow <= 0 then
             rushPendingYield = true
             rushYieldStartedAt = os.clock()
@@ -1860,7 +1860,7 @@ rushToggleRef = RushCtrlBox:CreateToggle({
             rushRunCard:Set("Priority Queued", "Finishing current Raid/Story, then starting Boss Rush!", "Warning")
         else
             rushPriorityActive = true
-            rushRunCard:Set("Running Boss Rush", modeDesc .. " â€¢ Speed x" .. combatSpeed, "Success")
+            rushRunCard:Set("Running Boss Rush", modeDesc .. " • Speed x" .. combatSpeed, "Success")
             task.spawn(function()
                 if RushRemote then
                     local ok, res = pcall(function()
@@ -1932,7 +1932,7 @@ task.spawn(function()
                                 rushPriorityActive = true
                                 outOfRushTicks = 0
                                 rushCurrentBoss = 0
-                                rushRunCard:Set("ACTIVE PRIORITY â€” Boss Rush", "Clearing for Beast Egg â€¢ Speed x" .. combatSpeed, "Success")
+                                rushRunCard:Set("ACTIVE PRIORITY — Boss Rush", "Clearing for Beast Egg • Speed x" .. combatSpeed, "Success")
                             end
                         end
                     else
@@ -2032,7 +2032,7 @@ task.spawn(function()
                             lastRushDoneNotifyAt = os.clock()
                             Window:Notify({
                                 Title = "Boss Rush Complete!",
-                                Content = "Beast Egg on 60m cooldown â€” resuming Auto Raids / Story!",
+                                Content = "Beast Egg on 60m cooldown — resuming Auto Raids / Story!",
                                 Style = "Success",
                                 Duration = 3.5,
                             })
@@ -2070,7 +2070,7 @@ updateRushStatus = function()
     rushInfoCard:Set(
         string.format("%s (Best: %d / %d)", rName, bestRun, totalB),
         string.format(
-            "Rec Power: %s â€¢ Yours: %s (%s)\nFirst Clear: %s\nBeast Egg (1x/hr): %s",
+            "Rec Power: %s • Yours: %s (%s)\nFirst Clear: %s\nBeast Egg (1x/hr): %s",
             formatNum(recPwr), formatNum(myPower), pwrStatus, clearTxt, eggTxt
         ),
         pwrReady and "Success" or "Warning"
@@ -2078,7 +2078,7 @@ updateRushStatus = function()
 
     local slotLabel = (activeSlot == 5) and "PvP Team" or ("Team " .. tostring(activeSlot))
     rushTeamCard:Set(
-        "Heroes (" .. slotLabel .. " â€¢ Speed x" .. combatSpeed .. ")",
+        "Heroes (" .. slotLabel .. " • Speed x" .. combatSpeed .. ")",
         heroStr,
         "Default"
     )
@@ -2090,12 +2090,12 @@ updateRushStatus = function()
         if wbPriorityActive or wbPendingYield then
             rushRunCard:Set("Paused (World Boss Priority)", "Resumes automatically after World Boss", "Warning")
         elseif (autoRaidEnabled or autoStoryEnabled) and eggCd > 0 and not rushPriorityActive then
-            rushRunCard:Set("Standby (60m Egg CD)", "Raids/Story active â€¢ Next in " .. formatDuration(eggCd), "Warning")
+            rushRunCard:Set("Standby (60m Egg CD)", "Raids/Story active • Next in " .. formatDuration(eggCd), "Warning")
         else
-            rushRunCard:Set("Running Boss Rush", modeShort .. " â€¢ Speed x" .. combatSpeed, "Success")
+            rushRunCard:Set("Running Boss Rush", modeShort .. " • Speed x" .. combatSpeed, "Success")
         end
     else
-        rushRunCard:Set("Rush Status", "Idle â€¢ " .. modeShort, "Default")
+        rushRunCard:Set("Rush Status", "Idle • " .. modeShort, "Default")
     end
 end
 
@@ -2337,7 +2337,7 @@ WbCtrlBox:CreateButton({
     end,
 })
 
--- 4) Combat Speed x1 / x2 / x3 Pass (Full-Width â€” zero empty gap!)
+-- 4) Combat Speed x1 / x2 / x3 Pass (Full-Width — zero empty gap!)
 wbSpeedDropRef = WbCtrlBox:CreateDropdown({
     Name = "Combat Speed",
     Options = COMBAT_SPEED_OPTS,
@@ -2432,7 +2432,7 @@ task.spawn(function()
                         exitLingeringCombatModesForWb()
                         wbPriorityActive = true
                         applyCombatSpeed(combatSpeed)
-                        wbStateText = "ACTIVE PRIORITY â€” Fighting Abyssal Devil!"
+                        wbStateText = "ACTIVE PRIORITY — Fighting Abyssal Devil!"
                         Window:Notify({
                             Title = "World Boss Priority",
                             Content = "Entering Abyssal Devil fight!",
@@ -2449,7 +2449,7 @@ task.spawn(function()
 
                     local actionToSend = sawResultScreen and "again" or "fight"
                     if sawResultScreen then
-                        wbStateText = "Team fell â€” sending FIGHT AGAIN..."
+                        wbStateText = "Team fell — sending FIGHT AGAIN..."
                     end
 
                     local okF, resF = pcall(function()
@@ -2481,7 +2481,7 @@ task.spawn(function()
                             exitLingeringCombatModesForWb()
                         end
                     elseif okF and type(resF) == "table" and resF.ok == true then
-                        wbStateText = "ACTIVE PRIORITY â€” Fighting Abyssal Devil!"
+                        wbStateText = "ACTIVE PRIORITY — Fighting Abyssal Devil!"
                     end
                     task.wait(0.8)
                 end
@@ -2502,8 +2502,8 @@ task.spawn(function()
                     end
                 else
                     wbStateText = hasOtherCombatModeEnabled()
-                        and "Standby (Other mode running â€¢ Priority Ready)"
-                        or "Standby â€¢ Waiting for next World Boss spawn"
+                        and "Standby (Other mode running • Priority Ready)"
+                        or "Standby • Waiting for next World Boss spawn"
                 end
             end
         end
@@ -2523,7 +2523,7 @@ updateWbStatus = function()
         local leavesIn = getWbLeavesIn(now)
         WbCtrlBox:SetSubStatus("LIVE!", "Success")
         wbScheduleCard:Set(
-            bossName .. " â€¢ LIVE NOW!",
+            bossName .. " • LIVE NOW!",
             "Leaves In: " .. formatDuration(leavesIn) .. "\nGlobal HP: " .. formatNum(WorldBossMod.Hp or 35000000000),
             "Success"
         )
@@ -2531,8 +2531,8 @@ updateWbStatus = function()
         local nextIn = getWbNextIn(now)
         WbCtrlBox:SetSubStatus(formatDuration(nextIn), "Default")
         wbScheduleCard:Set(
-            bossName .. " â€¢ " .. (liveNow and "DEFEATED" or "COOLDOWN"),
-            "Next World Boss In: " .. formatDuration(nextIn) .. "\nSpawns every 6h â€¢ Stays 1h",
+            bossName .. " • " .. (liveNow and "DEFEATED" or "COOLDOWN"),
+            "Next World Boss In: " .. formatDuration(nextIn) .. "\nSpawns every 6h • Stays 1h",
             "Default"
         )
     end
@@ -2547,14 +2547,14 @@ updateWbStatus = function()
     end
 
     wbDamageCard:Set(
-        string.format("Damage: %s â€¢ Bags: %d/5", formatNum(dmg), bags),
+        string.format("Damage: %s • Bags: %d/5", formatNum(dmg), bags),
         string.format("Next Milestone: %s\nUnopened WB Bags: %d", nextMilestone, storedBags),
         bags > 0 and "Success" or "Default"
     )
 
     local slotLabel = (activeSlot == 5) and "PvP Team" or ("Team " .. tostring(activeSlot))
     wbTeamCard:Set(
-        "Heroes (" .. slotLabel .. " â€¢ Speed x" .. combatSpeed .. ")",
+        "Heroes (" .. slotLabel .. " • Speed x" .. combatSpeed .. ")",
         heroStr,
         "Default"
     )
@@ -2567,7 +2567,7 @@ updateWbStatus = function()
             wbPriorityActive and "Success" or (wbPendingYield and "Warning" or "Default")
         )
     else
-        wbRunCard:Set("Priority Status", "Idle â€¢ " .. prioTag, "Default")
+        wbRunCard:Set("Priority Status", "Idle • " .. prioTag, "Default")
     end
 end
 
@@ -2627,7 +2627,7 @@ do
     for _, bKey in ipairs(srcList) do
         local keyStr = tostring(bKey)
         local info = getElemBossInfo(keyStr)
-        local lbl = string.format("%s (%s â€¢ Need %s)", info.name, info.bossElem, info.needElem)
+        local lbl = string.format("%s (%s • Need %s)", info.name, info.bossElem, info.needElem)
         table.insert(elemBossOptions, lbl)
         elemLabelToKey[lbl] = keyStr
         elemKeyToLabel[keyStr] = lbl
@@ -2773,7 +2773,7 @@ ElemCtrlBox:CreateButton({
     end,
 })
 
--- 3) Combat Speed x1 / x2 / x3 Pass (Left 2 â€” balanced 2 vs 2!)
+-- 3) Combat Speed x1 / x2 / x3 Pass (Left 2 — balanced 2 vs 2!)
 elemSpeedDropRef = ElemCtrlBox:CreateDropdown({
     Name = "Combat Speed",
     Options = COMBAT_SPEED_OPTS,
@@ -2860,7 +2860,7 @@ elemToggleRef = ElemCtrlBox:CreateToggle({
                 if not autoElemEnabled or wbPriorityActive or rushPriorityActive then return end
                 elemPendingYield = false
                 elemPriorityActive = true
-                elemRunCard:Set("Running Elemental Rush", info.name .. " â€¢ Speed x" .. combatSpeed, "Success")
+                elemRunCard:Set("Running Elemental Rush", info.name .. " • Speed x" .. combatSpeed, "Success")
                 if ElemRemote then
                     local ok, res = pcall(function() return ElemRemote:InvokeServer("start", elemBossKey) end)
                     if ok and type(res) == "table" and res.ok == false and res.msg then
@@ -2870,7 +2870,7 @@ elemToggleRef = ElemCtrlBox:CreateToggle({
             end)
         else
             elemPriorityActive = true
-            elemRunCard:Set("Running Elemental Rush", info.name .. " â€¢ Speed x" .. combatSpeed, "Success")
+            elemRunCard:Set("Running Elemental Rush", info.name .. " • Speed x" .. combatSpeed, "Success")
             task.spawn(function()
                 if ElemRemote then
                     local ok, res = pcall(function()
@@ -2943,7 +2943,7 @@ updateElemStatus = function()
     elemBossCard:Set(
         string.format("%s (%s Boss)", info.name, info.bossElem),
         string.format(
-            "Only %s Fighters â€¢ Domain: %s\nRec Power: %s+ â€¢ Yours: %s (%s)\nWins Left Today: %d/%d â€¢ Elem Keys: %d",
+            "Only %s Fighters • Domain: %s\nRec Power: %s+ • Yours: %s (%s)\nWins Left Today: %d/%d • Elem Keys: %d",
             info.needElem, info.domain, formatNum(recPwr), formatNum(teamPwr), pwrStatus, winsLeft, maxWins, elemKeys
         ),
         (teamOk and pwrReady) and "Success" or "Warning"
@@ -2951,15 +2951,15 @@ updateElemStatus = function()
 
     local slotLbl = (slotIdx == 5) and "PvP Team" or ("Team " .. tostring(slotIdx))
     elemTeamCard:Set(
-        string.format("Boss Team (%s â€¢ %s)", slotLbl, teamOk and "VALID" or "INVALID"),
+        string.format("Boss Team (%s • %s)", slotLbl, teamOk and "VALID" or "INVALID"),
         heroStr .. "\nStatus: " .. (teamOk and ("All " .. info.needElem .. " Fighters Ready") or reason),
         teamOk and "Success" or "Warning"
     )
 
     if autoElemEnabled then
-        elemRunCard:Set("Running Elemental Rush", info.name .. " â€¢ Speed x" .. combatSpeed, "Success")
+        elemRunCard:Set("Running Elemental Rush", info.name .. " • Speed x" .. combatSpeed, "Success")
     else
-        elemRunCard:Set("Elemental Rush Status", "Idle â€¢ Target: " .. info.name, "Default")
+        elemRunCard:Set("Elemental Rush Status", "Idle • Target: " .. info.name, "Default")
     end
 end
 
