@@ -191,11 +191,12 @@ end
 --// ============================================================
 --// CREATE WINDOW & TABS
 --// ============================================================
+local safeAccName = tostring((LocalPlayer and LocalPlayer.Name) or "Default"):gsub("[^%w_%-]", "")
 local Window = AetherUI:CreateWindow({
     Name = "Aether Hub",
     Version = (GameInfo and GameInfo.Name) or "Anime Pixel Legend",
     Credit = "MADE BY KENSHI G",
-    ConfigFile = "AetherHub_APL_Test1.json",
+    ConfigFile = "AetherHub_APL1_" .. safeAccName .. ".json",
     ToggleKey = Enum.KeyCode.RightShift,
     StartHidden = true,
 })
