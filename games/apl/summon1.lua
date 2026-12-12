@@ -1,5 +1,5 @@
 --// ============================================================
---// ANIME PIXEL LEGEND — Summon Tab (games/apl/summon.lua)
+--// ANIME PIXEL LEGEND Ã¢â‚¬â€ Summon Tab (games/apl/summon.lua)
 --// ============================================================
 
 local Ctx = ...
@@ -199,7 +199,7 @@ local BannerInfoBox = SummonCtrlBox
 local bannerFightersCard = BannerInfoBox:CreateStatus("Loading Banner...", "Reading live banner data...", "Left")
 local pityAndCostCard    = BannerInfoBox:CreateStatus("Mythic Pity", "Reading live pity...", "Right")
 local summonWalletCard   = BannerInfoBox:CreateStatus("Gems & Pulls", "Reading balance...", "Left")
-summonLogCard            = BannerInfoBox:CreateStatus("Summon Activity", "Idle • Toggle Auto Summon to start.", "Right")
+summonLogCard            = BannerInfoBox:CreateStatus("Summon Activity", "Idle Ã¢â‚¬Â¢ Toggle Auto Summon to start.", "Right")
 
 updateRightPanel = function()
     local luck = LUCK_INFO[selectedLuckId] or LUCK_INFO.normal
@@ -298,7 +298,7 @@ autoSummonToggleRef = SummonCtrlBox:CreateToggle({
         autoSummonEnabled = enabled
         SummonCtrlBox:SetHeaderStatus(enabled and "ON" or "IDLE", enabled and "Success" or "Default")
         if not enabled then
-            summonLogCard:Set("Summon Activity", "Stopped • Session pulls: " .. formatNum(sessionPulls), "Default")
+            summonLogCard:Set("Summon Activity", "Stopped Ã¢â‚¬Â¢ Session pulls: " .. formatNum(sessionPulls), "Default")
             return
         end
         if not RollRemote then
@@ -400,6 +400,7 @@ task.spawn(function()
         task.wait(2.0)
     end
 end)
+if type(SummonTab.OnSelect) == "function" then SummonTab:OnSelect(updateRightPanel) end
 pcall(updateRightPanel)
 end
 

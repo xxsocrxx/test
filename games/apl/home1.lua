@@ -152,6 +152,7 @@ AboutBox:CreateButton({
             Duration = 2.5,
         })
         task.spawn(function()
+            _G.__AetherSHA = nil
             local okL, src = pcall(function()
                 if type(Ctx.fetchFile) == "function" then
                     return Ctx.fetchFile("loader1.lua")

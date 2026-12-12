@@ -1165,6 +1165,20 @@ local function initAuctionSell()
         end,
     })
 
+    -- Refresh immediately whenever user opens the Auction tab
+    if type(AuctionTab.OnSelect) == "function" then
+        AuctionTab:OnSelect(function()
+            if not autoSellRunning and (os.clock() - lastMineFetch) >= 5 then
+                fetchMyListings()
+            end
+            if not autoSellRunning then
+                refreshItems(true)
+            else
+                updateLiveStatus()
+            end
+        end)
+    end
+
     -- Initial scan + fetch active listings ("mine") & visibility-gated background sync ticker
     task.spawn(function()
         local isAlive = Ctx.isAlive or function() return true end

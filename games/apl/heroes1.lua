@@ -1,5 +1,5 @@
 --// ============================================================
---// ANIME PIXEL LEGEND — Heroes Tab (games/apl/heroes.lua)
+--// ANIME PIXEL LEGEND ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â Heroes Tab (games/apl/heroes.lua)
 --// Auto Level Up | Auto Upgrade Duplicates | Auto Awakening | Auto Crests
 --// ============================================================
 
@@ -292,7 +292,7 @@ lvToggleRef = LvBox:CreateToggle({
         autoLvEnabled = on
         LvBox:SetHeaderStatus(on and "ON" or "IDLE", on and "Success" or "Default")
         if not on then
-            lvRunCard:Set("Level Up Activity", "Stopped • Scrolls used: " .. formatNum(lvUsedTotal), "Default")
+            lvRunCard:Set("Level Up Activity", "Stopped ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Scrolls used: " .. formatNum(lvUsedTotal), "Default")
             return
         end
         if not LevelRemote then
@@ -375,7 +375,7 @@ lvToggleRef = LvBox:CreateToggle({
                     if amtMode ~= -1 then fixedApplied[heroKey] = true end
                     lvRunCard:Set(
                         "Leveling " .. getCharName(heroKey),
-                        string.format("Used %s scroll(s) • Total: %s", formatNum(used), formatNum(lvUsedTotal)),
+                        string.format("Used %s scroll(s) ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Total: %s", formatNum(used), formatNum(lvUsedTotal)),
                         "Success"
                     )
                 else
@@ -440,7 +440,7 @@ local function buildDupeOptions()
     local opts = { DUPE_ALL_LABEL }
     dupeLabelToKey[DUPE_ALL_LABEL] = "__ALL__"
     for _, item in ipairs(list) do
-        local lbl = string.format("%s (x%d • +%d★)", item.name, item.count, item.stars)
+        local lbl = string.format("%s (x%d ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ +%dÃƒÂ¢Ã‹Å“Ã¢â‚¬Â¦)", item.name, item.count, item.stars)
         table.insert(opts, lbl)
         dupeLabelToKey[lbl] = item.key
     end
@@ -517,7 +517,7 @@ dupeToggleRef = DupeBox:CreateToggle({
         autoDupeEnabled = on
         DupeBox:SetHeaderStatus(on and "ON" or "IDLE", on and "Success" or "Default")
         if not on then
-            dupeRunCard:Set("Upgrade Activity", "Stopped • Applied: " .. formatNum(dupeAppliedTotal), "Default")
+            dupeRunCard:Set("Upgrade Activity", "Stopped ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Applied: " .. formatNum(dupeAppliedTotal), "Default")
             return
         end
         if not LevelRemote then
@@ -629,7 +629,7 @@ local function buildAwkOptions()
     awkLabelToKey[AWK_ALL_LABEL] = "__ALL__"
     for _, item in ipairs(list) do
         local tag = item.canNow and "Ready!" or "Needs Mats"
-        local lbl = string.format("%s (Lv.%d • %s)", item.name, item.lv, tag)
+        local lbl = string.format("%s (Lv.%d ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ %s)", item.name, item.lv, tag)
         table.insert(opts, lbl)
         awkLabelToKey[lbl] = item.key
     end
@@ -706,7 +706,7 @@ awkToggleRef = AwkBox:CreateToggle({
         autoAwkEnabled = on
         AwkBox:SetHeaderStatus(on and "ON" or "IDLE", on and "Success" or "Default")
         if not on then
-            awkRunCard:Set("Awakening Activity", "Stopped • Awakened: " .. formatNum(awkDoneTotal), "Default")
+            awkRunCard:Set("Awakening Activity", "Stopped ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Awakened: " .. formatNum(awkDoneTotal), "Default")
             return
         end
         if not EvolveRemote then
@@ -809,7 +809,7 @@ updateHeroesStatus = function()
     for i, item in ipairs(dupeList) do
         totalDupes = totalDupes + item.count
         if i <= 6 then
-            table.insert(dupeLines, string.format("%s: x%d (+%d★)", item.name, item.count, item.stars))
+            table.insert(dupeLines, string.format("%s: x%d (+%dÃƒÂ¢Ã‹Å“Ã¢â‚¬Â¦)", item.name, item.count, item.stars))
         end
     end
     if #dupeList > 6 then
@@ -817,7 +817,7 @@ updateHeroesStatus = function()
     end
     DupeBox:SetSubStatus(formatNum(totalDupes) .. " DUPES", totalDupes > 0 and "Warning" or "Default")
     dupeListCard:Set(
-        string.format("Dupes • %s (%d)", dupeRarityFilter, #dupeList),
+        string.format("Dupes ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ %s (%d)", dupeRarityFilter, #dupeList),
         #dupeLines > 0 and table.concat(dupeLines, "\n") or "No duplicate heroes in this filter.",
         totalDupes > 0 and "Warning" or "Success"
     )
@@ -842,7 +842,7 @@ updateHeroesStatus = function()
     end
     AwkBox:SetSubStatus(canCount .. " READY", canCount > 0 and "Success" or "Default")
     awkReadyCard:Set(
-        string.format("Awakening • %s (%d Ready)", awkRarityFilter, canCount),
+        string.format("Awakening ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ %s (%d Ready)", awkRarityFilter, canCount),
         #awkLines > 0 and table.concat(awkLines, "\n") or "No unawakened Lv.60+ heroes in this filter.",
         canCount > 0 and "Success" or "Default"
     )
@@ -863,10 +863,11 @@ task.spawn(function()
         task.wait(2.5)
     end
 end)
+if type(HeroesTab.OnSelect) == "function" then HeroesTab:OnSelect(updateHeroesStatus) end
 pcall(updateHeroesStatus)
 
 --// ------------------------------------------------------------
---// HEROES 4: AUTO CRESTS (Single Hero • By Rarity / By Specific Crest)
+--// HEROES 4: AUTO CRESTS (Single Hero ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ By Rarity / By Specific Crest)
 --// ------------------------------------------------------------
 local function initAutoCrests()
     local CrestBox = HeroesTab:CreateBox("Auto Crests", "Full", {
@@ -913,7 +914,7 @@ local function initAutoCrests()
         if type(CrestsMod.Lines) == "function" then
             local ok, lines = pcall(CrestsMod.Lines, def)
             if ok and type(lines) == "table" and #lines > 0 then
-                return table.concat(lines, " • ")
+                return table.concat(lines, " ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ ")
             end
         end
         if type(CrestsMod.Text) == "function" then
@@ -1112,7 +1113,7 @@ local function initAutoCrests()
 
     -- Live Crest Tokens Display + Refresh Button right inside the Feature Box
     crestTokenBtnRef = CrestBox:CreateButton({
-        Name = "Crest Tokens: 0  •  Tap to Refresh",
+        Name = "Crest Tokens: 0  ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢  Tap to Refresh",
         Style = "Default",
         FullWidth = true,
         Callback = function()
@@ -1148,7 +1149,7 @@ local function initAutoCrests()
             autoCrestEnabled = on
             CrestBox:SetHeaderStatus(on and "ON" or "IDLE", on and "Success" or "Default")
             if not on then
-                crestRunCard:Set("Auto Crests Activity", "Stopped • Session rolls: " .. formatNum(crestSessionRolls), "Default")
+                crestRunCard:Set("Auto Crests Activity", "Stopped ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Session rolls: " .. formatNum(crestSessionRolls), "Default")
                 return
             end
             if not CrestRemote then
@@ -1309,7 +1310,7 @@ local function initAutoCrests()
         CrestBox:SetSubStatus(formatNum(tokens) .. " TOKENS", tokens > 0 and "Accent" or "Warning")
         if crestTokenBtnRef then
             pcall(function()
-                crestTokenBtnRef.Text = "Crest Tokens: " .. formatNum(tokens) .. "  •  Refresh"
+                crestTokenBtnRef.Text = "Crest Tokens: " .. formatNum(tokens) .. "  ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢  Refresh"
             end)
         end
 
@@ -1346,6 +1347,7 @@ local function initAutoCrests()
             task.wait(2.5)
         end
     end)
+    if type(HeroesTab.OnSelect) == "function" then HeroesTab:OnSelect(updateCrestStatus) end
     pcall(updateCrestStatus)
 end
 initAutoCrests()
