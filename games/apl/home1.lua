@@ -351,7 +351,7 @@ end
 
 inpProfileName = CfgBox:CreateInput({
     Name = "Profile Name",
-    Column = "Left",
+    FullWidth = true,
     Placeholder = "e.g. RaidFarm, Alt1",
     Default = "",
     SaveConfig = false,
@@ -362,7 +362,7 @@ inpProfileName = CfgBox:CreateInput({
 
 ddProfiles = CfgBox:CreateDropdown({
     Name = "Select Profile",
-    Column = "Right",
+    FullWidth = true,
     Searchable = true,
     SaveConfig = false,
     Options = { "None" },
