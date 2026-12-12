@@ -49,8 +49,30 @@ local function getLiveLimitedBanner()
     return Defs.Banners[2] or Defs.Banners[1]
 end
 
+local BannerUIMod = nil
+pcall(function()
+    local c = ReplicatedStorage:FindFirstChild("Client")
+    local b = c and c:FindFirstChild("BannerUI")
+    if b then BannerUIMod = require(b) end
+end)
+
+local function getBannerNow()
+    if type(BannerUIMod) == "table" and type(BannerUIMod.Now) == "function" then
+        local okN, v = pcall(BannerUIMod.Now)
+        if okN and type(v) == "number" and v > 0 then return v end
+    end
+    return getServerNow()
+end
+
 local function getStandardRotationInfo()
-    local curKey = ReplicatedStorage:GetAttribute("FeaturedMythic")
+    local curKey = nil
+    if type(BannerUIMod) == "table" and type(BannerUIMod.FeaturedNow) == "function" then
+        local okF, fk = pcall(BannerUIMod.FeaturedNow)
+        if okF and type(fk) == "string" and fk ~= "" then curKey = fk end
+    end
+    if not curKey then
+        curKey = ReplicatedStorage:GetAttribute("FeaturedMythic")
+    end
     local next1Key = ReplicatedStorage:GetAttribute("FeaturedNext")
     local endsAt = tonumber(ReplicatedStorage:GetAttribute("FeaturedEnds")) or 0
     local next2Key = ReplicatedStorage:GetAttribute("FeaturedNext2")
@@ -82,7 +104,7 @@ local function getStandardRotationInfo()
         next2Text = "Server Roll (Every 20m)"
     end
 
-    local remain = math.max(0, endsAt - getServerNow())
+    local remain = math.max(0, endsAt - getBannerNow())
     return getCharName(curKey), getCharName(next1Key), next2Text, remain, curKey
 end
 
@@ -350,6 +372,11 @@ autoSummonToggleRef = SummonCtrlBox:CreateToggle({
                     local low = string.lower(msg)
                     if low:find("too fast") or low:find("wait") or low:find("cooldown") or low:find("busy") then
                         task.wait(0.15)
+                    elseif low:find("mythic") or low:find("rotat") or low:find("pick") or low:find("chang") or low:find("sync") or low:find("new ") then
+                        -- Standard Banner 20m Mythic rotated or clock drift -> retry cleanly with nil featuredNow!
+                        summonLogCard:Set("Banner Rotated", "Syncing new featured Mythic & continuing...", "Warning")
+                        pcall(function() RollRemote:InvokeServer(count, bannerId, nil, nil, tierId) end)
+                        task.wait(0.6)
                     else
                         autoSummonEnabled = false
                         autoSummonToggleRef:Set(false, true)
