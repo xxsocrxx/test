@@ -269,28 +269,187 @@ SetBox:CreateToggle({
     end,
 })
 
-local CfgBox = SetTab:CreateBox("Config & Persistence", "Full", {
+local PROFILES_FILE = "AetherHub_APL_Profiles.json"
+local function readProfilesMap()
+    if type(isfile) == "function" and type(readfile) == "function" then
+        local okF, ex = pcall(isfile, PROFILES_FILE)
+        if okF and ex then
+            local okR, raw = pcall(readfile, PROFILES_FILE)
+            if okR and type(raw) == "string" and #raw >= 2 then
+                local okJ, parsed = pcall(function() return HttpService:JSONDecode(raw) end)
+                if okJ and type(parsed) == "table" then return parsed end
+            end
+        end
+    end
+    return _G.__AetherProfilesFallback or {}
+end
+
+local function writeProfilesMap(tbl)
+    _G.__AetherProfilesFallback = tbl
+    if type(writefile) == "function" then
+        pcall(function() writefile(PROFILES_FILE, HttpService:JSONEncode(tbl)) end)
+    end
+end
+
+local function reloadScriptNow()
+    task.spawn(function()
+        _G.__AetherSHA = nil
+        local okL, src = pcall(function()
+            if type(Ctx.fetchFile) == "function" then
+                return Ctx.fetchFile("loader1.lua")
+            end
+            return game:HttpGet(WORKER_BASE .. "loader1.lua?t=" .. tostring(os.time()))
+        end)
+        if okL and type(src) == "string" and #src > 50 then
+            local fn, err = loadstring(src)
+            if fn then pcall(fn) else warn("[Aether Hub] Reload error: " .. tostring(err)) end
+        end
+    end)
+end
+
+local CfgBox = SetTab:CreateBox("Config Manager", "Full", {
     Collapsible = false,
     DefaultOpen = true,
-    Status = "AUTO-SAVE",
+    Status = "PER-ACCOUNT",
+    SubStatus = tostring((LocalPlayer and LocalPlayer.Name) or "Account"),
 })
+
+local accFile = (type(Window.GetConfigFileName) == "function" and Window:GetConfigFileName()) or "Per-Account"
 CfgBox:CreateStatus(
-    "Auto-Save Config Active",
-    "All dropdowns, sliders, inputs & active toggles auto-save and restore cleanly when reloading or rejoining."
+    "Per-Account Auto-Save",
+    "Account: " .. tostring((LocalPlayer and LocalPlayer.Name) or "Unknown") .. "\nFile: " .. tostring(accFile),
+    "Left"
 )
+local stProfiles = CfgBox:CreateStatus("Saved Profiles", "Loading profiles...", "Right")
+
+local profileNameInput = ""
+local selectedProfileName = "None"
+local ddProfiles, inpProfileName
+
+local function refreshProfilesDropdown(preferName)
+    local map = readProfilesMap()
+    local names = {}
+    for k, v in pairs(map) do
+        if type(k) == "string" and k ~= "" and type(v) == "table" then
+            table.insert(names, k)
+        end
+    end
+    table.sort(names)
+    stProfiles:Set(
+        "Saved Profiles (" .. tostring(#names) .. ")",
+        #names > 0 and "Shared across all your accounts\nPick a profile & click Load Profile" or "No saved profiles yet\nType a name & click Save Profile",
+        #names > 0 and "Success" or "Default"
+    )
+    local opts = (#names > 0) and names or { "None" }
+    local chosen = preferName
+    if not chosen or not map[chosen] then
+        chosen = opts[1]
+    end
+    selectedProfileName = chosen
+    if ddProfiles then ddProfiles:Refresh(opts, chosen) end
+end
+
+inpProfileName = CfgBox:CreateInput({
+    Name = "Profile Name",
+    Column = "Left",
+    Placeholder = "e.g. RaidFarm, Alt1",
+    Default = "",
+    SaveConfig = false,
+    Callback = function(txt)
+        profileNameInput = tostring(txt or "")
+    end,
+})
+
+ddProfiles = CfgBox:CreateDropdown({
+    Name = "Select Profile",
+    Column = "Right",
+    Searchable = true,
+    SaveConfig = false,
+    Options = { "None" },
+    Default = "None",
+    Callback = function(v)
+        selectedProfileName = tostring(v or "None")
+    end,
+})
+
 CfgBox:CreateButton({
-    Name = "Reset Saved Config",
+    Name = "Save Profile",
+    Style = "Success",
+    Column = "Left",
+    Callback = function()
+        local rawName = inpProfileName and inpProfileName:Get() or profileNameInput
+        local clean = tostring(rawName or ""):gsub("^%s+", ""):gsub("%s+$", "")
+        if clean == "" or clean == "None" then
+            Window:Notify({ Title = "Config Manager", Content = "Enter a profile name first!", Style = "Warning", Duration = 3 })
+            return
+        end
+        local snap = (type(Window.GetConfigSnapshot) == "function") and Window:GetConfigSnapshot() or {}
+        local map = readProfilesMap()
+        map[clean] = snap
+        writeProfilesMap(map)
+        refreshProfilesDropdown(clean)
+        Window:Notify({ Title = "Profile Saved!", Content = "Saved current setup as '" .. clean .. "'!", Style = "Success", Duration = 3 })
+    end,
+})
+
+CfgBox:CreateButton({
+    Name = "Load Profile & Apply",
+    Style = "Primary",
+    Column = "Right",
+    Callback = function()
+        if not selectedProfileName or selectedProfileName == "None" then
+            Window:Notify({ Title = "Config Manager", Content = "Select a saved profile first!", Style = "Warning", Duration = 3 })
+            return
+        end
+        local map = readProfilesMap()
+        local snap = map[selectedProfileName]
+        if type(snap) ~= "table" then
+            Window:Notify({ Title = "Config Manager", Content = "Profile '" .. selectedProfileName .. "' not found!", Style = "Danger", Duration = 3 })
+            refreshProfilesDropdown()
+            return
+        end
+        if type(Window.ApplyConfigSnapshot) == "function" then
+            Window:ApplyConfigSnapshot(snap)
+        end
+        Window:Notify({ Title = "Loading Profile...", Content = "Applying '" .. selectedProfileName .. "' to this account...", Style = "Success", Duration = 2.5 })
+        task.delay(0.35, reloadScriptNow)
+    end,
+})
+
+CfgBox:CreateButton({
+    Name = "Reset Account Config",
     Style = "Danger",
-    FullWidth = true,
+    Column = "Left",
     Callback = function()
         if type(Window.ResetConfig) == "function" then
             Window:ResetConfig()
         end
         Window:Notify({
-            Title = "Config Reset",
-            Content = "Saved config cleared! Click Reload Script in Home tab to apply defaults.",
+            Title = "Account Config Reset",
+            Content = "Cleared config for " .. tostring((LocalPlayer and LocalPlayer.Name) or "this account") .. "! Reloading...",
             Style = "Warning",
-            Duration = 4,
+            Duration = 3,
         })
+        task.delay(0.4, reloadScriptNow)
     end,
 })
+
+CfgBox:CreateButton({
+    Name = "Delete Profile",
+    Style = "Danger",
+    Column = "Right",
+    Callback = function()
+        if not selectedProfileName or selectedProfileName == "None" then
+            Window:Notify({ Title = "Config Manager", Content = "No profile selected to delete.", Style = "Warning", Duration = 2.5 })
+            return
+        end
+        local map = readProfilesMap()
+        local target = selectedProfileName
+        map[target] = nil
+        writeProfilesMap(map)
+        refreshProfilesDropdown()
+        Window:Notify({ Title = "Profile Deleted", Content = "Removed profile '" .. target .. "'.", Style = "Warning", Duration = 3 })
+    end,
+})
+
+refreshProfilesDropdown()
