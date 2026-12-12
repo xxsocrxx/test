@@ -1,5 +1,5 @@
 --// ============================================================
---// ANIME PIXEL LEGEND Ã¢â‚¬â€ Reward Tab (games/apl/reward.lua)
+--// ANIME PIXEL LEGEND — Reward Tab (games/apl/reward.lua)
 --// ============================================================
 
 local Ctx = ...
@@ -39,7 +39,7 @@ end
 local dailyStatusCard = RewardStatusBox:CreateStatus("Daily Reward", "Loading...")
 local questStatusCard = RewardStatusBox:CreateStatus("Daily Quests", "Loading...")
 local achStatusCard   = RewardStatusBox:CreateStatus("Achievements", "Loading...")
-local codeStatusCard  = RewardStatusBox:CreateStatus("Redeem Codes", "Idle Ã¢â‚¬Â¢ Toggle Auto Redeem Codes to scan & claim.")
+local codeStatusCard  = RewardStatusBox:CreateStatus("Redeem Codes", "Idle • Toggle Auto Redeem Codes to scan & claim.")
 
 local function updateRewardStatus()
     syncRewardHeader()
@@ -58,9 +58,9 @@ local function updateRewardStatus()
     local nextReward = formatRewardDesc(dailyTbl[nextIdx])
 
     if claimed then
-        dailyStatusCard:Set("Daily (Day " .. curIdx .. ") Ã¢â‚¬Â¢ Claimed", "Today: " .. curReward .. " [Claimed]\nNext Day: " .. nextReward, "Success")
+        dailyStatusCard:Set("Daily (Day " .. curIdx .. ") • Claimed", "Today: " .. curReward .. " [Claimed]\nNext Day: " .. nextReward, "Success")
     else
-        dailyStatusCard:Set("Daily (Day " .. curIdx .. ") Ã¢â‚¬Â¢ Ready!", "Reward: " .. curReward .. " [Unclaimed]", "Warning")
+        dailyStatusCard:Set("Daily (Day " .. curIdx .. ") • Ready!", "Reward: " .. curReward .. " [Unclaimed]", "Warning")
     end
 
     -- Quests (Compact 2-line summary)
@@ -117,7 +117,7 @@ local function updateRewardStatus()
     end
 
     if readyAch then
-        achStatusCard:Set(string.format("Achievements (%d/%d) Ã¢â‚¬Â¢ Ready!", totalClaimed, #achs), "Ready: " .. tostring(readyAch.text or readyAch.id) .. " > " .. formatRewardDesc(readyAch), "Warning")
+        achStatusCard:Set(string.format("Achievements (%d/%d) • Ready!", totalClaimed, #achs), "Ready: " .. tostring(readyAch.text or readyAch.id) .. " > " .. formatRewardDesc(readyAch), "Warning")
     elseif lastClaimedAchText then
         achStatusCard:Set(string.format("Achievements (%d/%d)", totalClaimed, #achs), "Last Claimed: " .. lastClaimedAchText, "Success")
     elseif latestClaimedAch then
