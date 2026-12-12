@@ -1371,6 +1371,40 @@ function AetherUI:CreateWindow(cfg)
         return (not destroyed) and (not isMinimized) and (windowRoot.Visible == true)
     end
 
+    function Window:GetConfigFileName()
+        return configFile
+    end
+
+    function Window:GetConfigSnapshot()
+        local copy = {}
+        for k, v in pairs(configData) do
+            if type(v) == "table" then
+                local sub = {}
+                for i, sv in ipairs(v) do sub[i] = sv end
+                copy[k] = sub
+            else
+                copy[k] = v
+            end
+        end
+        return copy
+    end
+
+    function Window:ApplyConfigSnapshot(newTbl)
+        if type(newTbl) ~= "table" then return false end
+        configData = {}
+        for k, v in pairs(newTbl) do
+            if type(v) == "table" then
+                local sub = {}
+                for i, sv in ipairs(v) do sub[i] = sv end
+                configData[k] = sub
+            else
+                configData[k] = v
+            end
+        end
+        flushConfigNow()
+        return true
+    end
+
     function Window:ResetConfig()
         configData = {}
         _G.__AetherConfigFallback[configFile] = {}
