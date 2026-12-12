@@ -1393,6 +1393,11 @@ function AetherUI:CreateWindow(cfg)
             windowRoot.Visible = true
             playCreditPop()
             updateActiveDrawer()
+            if activeTab and type(activeTab.SelectCallbacks) == "table" then
+                for _, fn in ipairs(activeTab.SelectCallbacks) do
+                    task.spawn(pcall, fn)
+                end
+            end
         end
     end
 
@@ -1559,6 +1564,11 @@ function AetherUI:CreateWindow(cfg)
         applySearchFilter()
         playCreditPop()
         updateActiveDrawer()
+        if type(tabObj.SelectCallbacks) == "table" then
+            for _, fn in ipairs(tabObj.SelectCallbacks) do
+                task.spawn(pcall, fn)
+            end
+        end
     end
 
     function Window:CreateTab(tabName, iconBadge)
@@ -1735,6 +1745,7 @@ function AetherUI:CreateWindow(cfg)
             Boxes = {},
             SubTabs = {},
             ActiveSubTab = nil,
+            SelectCallbacks = {},
         }
         table.insert(tabs, tabObj)
 
@@ -1855,6 +1866,11 @@ function AetherUI:CreateWindow(cfg)
         local Tab = {}
         function Tab:IsActive()
             return (not destroyed) and (activeTab == tabObj)
+        end
+        function Tab:OnSelect(fn)
+            if type(fn) == "function" then
+                table.insert(tabObj.SelectCallbacks, fn)
+            end
         end
 
         -- CreateBox(boxTitle, side, boxOpts)

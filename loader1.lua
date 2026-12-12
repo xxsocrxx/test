@@ -12,7 +12,7 @@ local LocalPlayer = Players.LocalPlayer
 
 --// Config (Ganti GITHUB_REPO sesuai nama repo baru tester kamu!)
 local GITHUB_USER   = "xxsocrxx"
-local GITHUB_REPO   = "test"
+local GITHUB_REPO   = "uiroblox-v2-test"
 local GITHUB_BRANCH = "main"
 
 --// Whitelist Game yang Didukung
