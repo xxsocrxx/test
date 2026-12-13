@@ -12,6 +12,7 @@ local CrestsMod         = Ctx.Modules.Crests
 local LevelRemote       = Ctx.Remotes.Level
 local EvolveRemote      = Ctx.Remotes.Evolve
 local CrestRemote       = Ctx.Remotes.Crest
+local SettingRemote     = Ctx.Remotes.Setting
 local getLivePlayerData = Ctx.getLivePlayerData
 local formatNum         = Ctx.formatNum
 local getCharName       = Ctx.getCharName
@@ -876,8 +877,26 @@ local function initAutoCrests()
         SubStatus = "0 TOKENS",
     })
 
-    local CREST_RARITY_NAMES = { [1] = "Common", [2] = "Epic", [3] = "Legendary", [4] = "Mythic", [5] = "Secret" }
-    local CREST_RARITY_TO_NUM = { Common = 1, Epic = 2, Legendary = 3, Mythic = 4, Secret = 5 }
+    local CREST_RARITY_NAMES = { [1] = "Common", [2] = "Rare", [3] = "Epic", [4] = "Legendary", [5] = "Mythic", [6] = "Secret" }
+    local CREST_RARITY_TO_NUM = { Common = 1, Rare = 2, Epic = 3, Legendary = 4, Mythic = 5, Secret = 6 }
+    if type(CrestsMod.Rarities) == "table" then
+        for rNum, entry in pairs(CrestsMod.Rarities) do
+            if type(rNum) == "number" then
+                local nm = (type(entry) == "table" and entry.name) or (type(entry) == "string" and entry) or nil
+                if nm then
+                    local low = string.lower(tostring(nm))
+                    if low:find("common") then CREST_RARITY_NAMES[rNum] = "Common"; CREST_RARITY_TO_NUM["Common"] = rNum
+                    elseif low:find("rare") then CREST_RARITY_NAMES[rNum] = "Rare"; CREST_RARITY_TO_NUM["Rare"] = rNum
+                    elseif low:find("epic") then CREST_RARITY_NAMES[rNum] = "Epic"; CREST_RARITY_TO_NUM["Epic"] = rNum
+                    elseif low:find("leg") then CREST_RARITY_NAMES[rNum] = "Legendary"; CREST_RARITY_TO_NUM["Legendary"] = rNum
+                    elseif low:find("myth") then CREST_RARITY_NAMES[rNum] = "Mythic"; CREST_RARITY_TO_NUM["Mythic"] = rNum
+                    elseif low:find("sec") then CREST_RARITY_NAMES[rNum] = "Secret"; CREST_RARITY_TO_NUM["Secret"] = rNum
+                    elseif low:find("div") then CREST_RARITY_NAMES[rNum] = "Divine"; CREST_RARITY_TO_NUM["Divine"] = rNum
+                    end
+                end
+            end
+        end
+    end
 
     local function getCrestRarityName(rNum)
         if type(CrestsMod.Rarities) == "table" and CrestsMod.Rarities[rNum] then
@@ -1111,6 +1130,62 @@ local function initAutoCrests()
 
     updateCrestModeVisibility()
 
+    -- 4c) Auto Skip (Keep Old Crest) — synced directly with server Setting:FireServer("crestSkip", { rNum, bool })!
+    local SKIP_RARITY_LIST = { "Common", "Epic", "Legendary", "Mythic" }
+    local initSkipDefaults = {}
+    do
+        local d0 = getLivePlayerData()
+        local cs = (type(d0) == "table" and type(d0.crestSkip) == "table") and d0.crestSkip or {}
+        for _, rName in ipairs(SKIP_RARITY_LIST) do
+            local rNum = CREST_RARITY_TO_NUM[rName]
+            if rNum and cs[rNum] == true then
+                table.insert(initSkipDefaults, rName)
+            end
+        end
+        if #initSkipDefaults == 0 then
+            initSkipDefaults = { "None" }
+        end
+    end
+
+    local function syncCrestSkipToServer(selectedList)
+        local selSet = {}
+        if type(selectedList) == "table" then
+            for _, v in ipairs(selectedList) do
+                if v ~= "None" then selSet[v] = true end
+            end
+        end
+        local liveD = getLivePlayerData()
+        local skipTbl = {}
+        if type(liveD) == "table" and type(liveD.crestSkip) == "table" then
+            for k, v in pairs(liveD.crestSkip) do skipTbl[k] = (v == true) end
+        end
+        for _, rName in ipairs(SKIP_RARITY_LIST) do
+            local rNum = CREST_RARITY_TO_NUM[rName]
+            if rNum then
+                local wantOn = (selSet[rName] == true)
+                skipTbl[rNum] = wantOn
+                if SettingRemote then
+                    pcall(function() SettingRemote:FireServer("crestSkip", { rNum, wantOn }) end)
+                end
+            end
+        end
+        if type(liveD) == "table" then
+            liveD.crestSkip = skipTbl
+        end
+    end
+
+    CrestBox:CreateDropdown({
+        Name = "Auto Skip (Keep Old)",
+        FullWidth = true,
+        Multi = true,
+        SelectAllOption = "None",
+        Options = { "None", "Common", "Epic", "Legendary", "Mythic" },
+        Default = initSkipDefaults,
+        Callback = function(selectedList)
+            syncCrestSkipToServer(selectedList)
+        end,
+    })
+
     -- Live Crest Tokens Display + Refresh Button right inside the Feature Box
     crestTokenBtnRef = CrestBox:CreateButton({
         Name = "Crest Tokens: 0  •  Tap to Refresh",
@@ -1227,11 +1302,13 @@ local function initAutoCrests()
                         crestSessionRolls = crestSessionRolls + 1
                         local payload = (type(res.res) == "table") and res.res or res
                         local rolledId = payload.crest or payload.id or payload.rolled
-                        local isPending = (payload.pending == true) or (payload.old ~= nil and payload.old ~= rolledId)
+                        -- Exact game condition from Client.CrestsUI line 3092 & 2003
+                        local isPending = (payload.pending == true)
+                        local wasSkipped = (payload.skipped == true)
                         local rName, rRar = getCrestDisplay(rolledId)
                         crestLastRolledTxt = string.format("%s [%s]", rName, rRar)
 
-                        if isRolledCrestMatch(rolledId) then
+                        if (not wasSkipped) and isRolledCrestMatch(rolledId) then
                             -- Exact game remote for EQUIP NEW is "replace" (retry up to 3x if pending, then sync local UI.Data() just like CrestsUI!)
                             local equipOk = not isPending
                             if isPending then
@@ -1274,14 +1351,8 @@ local function initAutoCrests()
                                     local liveD = getLivePlayerData()
                                     if type(liveD) == "table" then liveD.crestPending = nil end
                                 end
-                            else
-                                -- Auto-equipped non-pending roll: sync local UI.Data()
-                                local liveD = getLivePlayerData()
-                                if type(liveD) == "table" and rolledId then
-                                    if type(liveD.crests) ~= "table" then liveD.crests = {} end
-                                    liveD.crests[crestSelectedHeroKey] = rolledId
-                                end
                             end
+                            -- Do NOT overwrite liveD.crests locally on non-match (respects in-game Auto Skip = Keep Old Crest!)
                             crestRunCard:Set(
                                 "Rolling (" .. formatNum(crestSessionRolls) .. " rolls)",
                                 "Last: " .. crestLastRolledTxt,
